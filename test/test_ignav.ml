@@ -39,7 +39,32 @@ let check_bool name ~expected actual =
 
 let header_opt key headers = List.assoc_opt key headers
 
-let make_mock_client handler =
+module type SYNC_CLIENT = sig
+  type t
+
+  val create : ?base_url:string -> ?api_key:string -> unit -> t
+  val base_url : t -> string
+  val health : t -> (Health.response, Error.t) result
+
+  val airports :
+    t -> ?limit:int -> q:string -> unit -> (Airport.t list, Error.t) result
+
+  val one_way :
+    t -> One_way.request -> (Fare_search_response.t, Error.t) result
+
+  val round_trip :
+    t -> Round_trip.request -> (Fare_search_response.t, Error.t) result
+
+  val search : t -> Search.request -> (Search.response, Error.t) result
+
+  val cheapest_dates :
+    t -> Cheapest_dates.request -> (Cheapest_dates.response, Error.t) result
+
+  val booking_links :
+    t -> Booking_links.request -> (Booking_links.response, Error.t) result
+end
+
+let make_mock_client handler : (module SYNC_CLIENT) =
   let module Mock = struct
     type 'a io = 'a
 
@@ -47,30 +72,7 @@ let make_mock_client handler =
     let bind x f = f x
     let send req = handler req
   end in
-  (module Make (Mock) : sig
-    type t
-
-    val create : ?base_url:string -> ?api_key:string -> unit -> t
-    val base_url : t -> string
-    val health : t -> (Health.response, Error.t) result
-
-    val airports :
-      t -> ?limit:int -> q:string -> unit -> (Airport.t list, Error.t) result
-
-    val one_way :
-      t -> One_way.request -> (Fare_search_response.t, Error.t) result
-
-    val round_trip :
-      t -> Round_trip.request -> (Fare_search_response.t, Error.t) result
-
-    val search : t -> Search.request -> (Search.response, Error.t) result
-
-    val cheapest_dates :
-      t -> Cheapest_dates.request -> (Cheapest_dates.response, Error.t) result
-
-    val booking_links :
-      t -> Booking_links.request -> (Booking_links.response, Error.t) result
-  end)
+  (module Make (Mock) : SYNC_CLIENT)
 
 let json_field key = function
   | `Assoc fields -> List.assoc_opt key fields
