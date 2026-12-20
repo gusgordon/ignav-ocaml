@@ -1,0 +1,72 @@
+---
+title: Quickstart
+description: Install ignav via opam, wire an HTTP transport, and run your first fare search.
+---
+
+# Quickstart
+
+## 1. Install the package
+
+```bash
+opam install ignav
+```
+
+Reference `ignav` in your `dune` file:
+
+```lisp
+(executable
+ (name main)
+ (libraries ignav))
+```
+
+## 2. Provide an `HTTP_CLIENT` implementation
+
+`Ignav.Make` is parameterized over a minimal `Ignav.HTTP_CLIENT` module signature so you can use Eio, Cohttp + Lwt, Piaf, or synchronous test doubles:
+
+```ocaml
+module Sync_mock : Ignav.HTTP_CLIENT with type 'a io = 'a = struct
+  type 'a io = 'a
+
+  let return x = x
+  let bind x f = f x
+  let send (_req : Ignav.Http.request) = Error "replace with your HTTP client"
+end
+
+module Client = Ignav.Make (Sync_mock)
+```
+
+## 3. Search flights and look up booking links
+
+Get an API key at [ignav.com/signup](https://ignav.com/signup) and pass it via `Client.create`:
+
+```ocaml
+let client = Client.create ~api_key:"YOUR_API_KEY" ()
+
+let req =
+  Ignav.One_way.make
+    ~origin:"SFO"
+    ~destination:"JFK"
+    ~departure_date:"2027-02-18"
+    ~max_stops:0
+    ~carry_on_bags:1
+    ~market:"US"
+    ()
+
+(* Call Client.one_way client req, pick an itinerary, then fetch links: *)
+let links_req =
+  Ignav.Booking_links.by_id ~ignav_id:"RETURNED_IGNAV_ID" ()
+```
+
+## 4. Handle API errors cleanly
+
+All non-2xx responses with the Ignav error envelope decode into `Ignav.Error.Api_error`:
+
+```ocaml
+match result with
+| Ok data -> (* process response *)
+| Error err when Ignav.Error.is_retryable err ->
+    (* Safe to retry with backoff (HTTP 503, 424 unable_to_complete_request, or transport failure) *)
+    ()
+| Error err ->
+    prerr_endline (Ignav.Error.to_string err)
+```

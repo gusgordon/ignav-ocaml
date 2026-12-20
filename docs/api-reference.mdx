@@ -1,0 +1,36 @@
+---
+title: API Reference
+description: Module overview for the ignav OCaml client library.
+---
+
+# API Reference
+
+All types, codecs, request builders, and client functors live under the top-level `Ignav` module.
+
+## Core Modules
+
+- **`Ignav.Health`** — `GET /api/health` response (`ok`, `release`).
+- **`Ignav.Airport`** — `GET /api/airports` response records (`code`, `name`, `city`, `country`).
+- **`Ignav.One_way`** — `One_way.make` and `One_way.request_to_json` for `POST /api/fares/one-way`.
+- **`Ignav.Round_trip`** — `Round_trip.make` and `Round_trip.request_to_json` for `POST /api/fares/round-trip`.
+- **`Ignav.Fare_search_response`** — Shared response decoder for one-way and round-trip searches.
+- **`Ignav.Search`** — Multi-leg / open-jaw request (`Search.make`, `Search.make_leg_input`) and response (`Search.response`) for `POST /api/fares/search`.
+- **`Ignav.Cheapest_dates`** — Calendar range search (`Cheapest_dates.make`, `Departure_date_range.make`) and date-level prices (`Priced` / `No_price`) for `POST /api/fares/cheapest-dates`.
+- **`Ignav.Booking_links`** — `Booking_links.by_id` and `Booking_links.manual` requests, plus the union response `Directional of directional_response | Multi_leg of multi_leg_response`.
+
+## Shared Value Modules
+
+- **`Ignav.Price`** — `{ amount : float; currency : string; status : Verified | Unverified }`.
+- **`Ignav.Baggage_allowance`** — Per-adult reported allowances (`carry_on`, `checked`).
+- **`Ignav.Baggage_pricing`** — Party-level bag fee status (`Estimated | Reported_included | Unknown`).
+- **`Ignav.Time_range`** — Inclusive local hour bounds (`0` to `23`).
+- **`Ignav.Segment`** and **`Ignav.Leg`** — Flight segment schedules, airports, carriers, aircraft, and durations.
+
+## Pure Request Builders & Error Parsing
+
+- **`Ignav.Http`** — `percent_encode`, `build_url`, `request`, `response`.
+- **`Ignav.Request`** — Pure builders returning `Ignav.Http.request` for all 7 endpoints.
+- **`Ignav.Error`** — `parse_api_error`, `is_retryable`, `to_string`.
+- **`Ignav.Make (Http : Ignav.HTTP_CLIENT)`** — High-level functorized client.
+
+For full REST field semantics and pricing rules, see [ignav.com/docs/api-reference](https://ignav.com/docs/api-reference).

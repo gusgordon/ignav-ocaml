@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.page/schema.json",
+  "name": "ignav-ocaml",
+  "description": "OCaml client for the Ignav flight prices and booking links API",
+  "sidebar": [
+    {
+      "group": "Documentation",
+      "pages": [
+        {
+          "title": "Overview",
+          "href": "/"
+        },
+        {
+          "title": "Quickstart",
+          "href": "/quickstart"
+        },
+        {
+          "title": "API Reference",
+          "href": "/api-reference"
+        }
+      ]
+    }
+  ]
+}

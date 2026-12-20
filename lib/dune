@@ -1,0 +1,4 @@
+(library
+ (name ignav)
+ (public_name ignav)
+ (libraries yojson))

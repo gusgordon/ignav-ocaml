@@ -1,0 +1,28 @@
+---
+title: Ignav OCaml SDK
+description: Pure OCaml client library for the Ignav flight prices and booking links REST API.
+---
+
+# Ignav OCaml SDK (`ignav`)
+
+`ignav` is a lightweight, strongly typed OCaml client for the [Ignav](https://ignav.com) flight prices and booking links REST API.
+
+It depends only on `yojson` and the OCaml standard library (`ocaml >= 4.14.0`, `dune >= 3.0`), avoiding C-library or TLS build issues across Linux, macOS, FreeBSD, and Windows.
+
+## Endpoints Covered
+
+| Endpoint | Module / Function | Description |
+| --- | --- | --- |
+| `GET /api/health` | `Client.health` | Unauthenticated liveness check and release ID |
+| `GET /api/airports` | `Client.airports` | Resolve place names or codes to IATA airport codes |
+| `POST /api/fares/one-way` | `Client.one_way` | Search one-way itineraries and verified/unverified quotes |
+| `POST /api/fares/round-trip` | `Client.round_trip` | Search round-trip itineraries with outbound and inbound legs |
+| `POST /api/fares/search` | `Client.search` | Flexible 1 to 4 leg search (open-jaw and multi-city) |
+| `POST /api/fares/cheapest-dates` | `Client.cheapest_dates` | Compare lowest fares across up to 31 departure dates |
+| `POST /api/fares/booking-links` | `Client.booking_links` | Retrieve airline-direct and optional third-party booking URLs |
+
+## Links
+
+- [Ignav Homepage](https://ignav.com)
+- [Ignav REST API Reference](https://ignav.com/docs/api-reference)
+- [GitHub Repository](https://github.com/gusgordon/ignav-ocaml)
