@@ -627,7 +627,7 @@ module Http : sig
     ?base_url:string -> ?query:(string * string) list -> string -> string
 end
 
-(** Pure builders producing {!Http.request} values for every Ignav endpoint. *)
+(** Pure builders producing {!Http.request} values for the supported endpoints. *)
 module Request : sig
   val health : ?base_url:string -> unit -> Http.request
 
