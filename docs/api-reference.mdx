@@ -29,7 +29,7 @@ All types, codecs, request builders, and client functors live under the top-leve
 ## Pure Request Builders & Error Parsing
 
 - **`Ignav.Http`** — `percent_encode`, `build_url`, `request`, `response`.
-- **`Ignav.Request`** — Pure builders returning `Ignav.Http.request` for all 7 endpoints.
+- **`Ignav.Request`** — Pure builders returning `Ignav.Http.request` for the seven endpoints above.
 - **`Ignav.Error`** — `parse_api_error`, `is_retryable`, `to_string`.
 - **`Ignav.Make (Http : Ignav.HTTP_CLIENT)`** — High-level functorized client.
 

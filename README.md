@@ -8,7 +8,7 @@ Pure OCaml client library for the [Ignav](https://ignav.com) flight prices and b
 
 ## Features
 
-- Strongly typed request builders and JSON codecs matching the live Ignav OpenAPI specification across all 7 endpoints:
+- Strongly typed request builders and JSON codecs for seven endpoints covering health, airports and cash fares
   - `GET /api/health`
   - `GET /api/airports`
   - `POST /api/fares/one-way`
@@ -22,87 +22,23 @@ Pure OCaml client library for the [Ignav](https://ignav.com) flight prices and b
 
 ## Installation
 
+Install the [v0.1.0 source release](https://github.com/gusgordon/ignav-ocaml/tree/v0.1.0) in your opam switch.
+
 ```bash
-opam install ignav
+opam pin add ignav.0.1.0 'git+https://github.com/gusgordon/ignav-ocaml.git#v0.1.0'
 ```
 
-Add `ignav` to your `dune` library or executable stanza:
+## Build a request offline
 
-```lisp
-(executable
- (name main)
- (libraries ignav))
-```
-
-## Quickstart
-
-Create an account at [ignav.com/signup](https://ignav.com/signup) and grab your API key from the dashboard (includes 1,000 free requests with no credit card required).
-
-### Plugging in an HTTP transport (Cohttp + Lwt example)
+Add `ignav` to your executable’s `(libraries ...)` in Dune. Building a request needs neither an API key nor an HTTP client.
 
 ```ocaml
-module Cohttp_transport : Ignav.HTTP_CLIENT with type 'a io = 'a Lwt.t = struct
-  type 'a io = 'a Lwt.t
-
-  let return = Lwt.return
-  let bind = Lwt.bind
-
-  let send (req : Ignav.Http.request) =
-    let uri = Uri.of_string req.url in
-    let headers = Cohttp.Header.of_list req.headers in
-    let call =
-      match req.meth with
-      | Ignav.Http.GET -> Cohttp_lwt_unix.Client.get ~headers uri
-      | Ignav.Http.POST ->
-          let body =
-            Cohttp_lwt.Body.of_string (Option.value ~default:"" req.body)
-          in
-          Cohttp_lwt_unix.Client.post ~headers ~body uri
-    in
-    Lwt.catch
-      (fun () ->
-        Lwt.bind call (fun (resp, resp_body) ->
-            let status =
-              Cohttp.Response.status resp |> Cohttp.Code.code_of_status
-            in
-            Lwt.bind (Cohttp_lwt.Body.to_string resp_body) (fun body ->
-                Lwt.return (Ok ({ Ignav.Http.status; body })))))
-      (fun exn -> Lwt.return (Error (Printexc.to_string exn)))
-end
-
-module Client = Ignav.Make (Cohttp_transport)
+let () =
+  let req = Ignav.Request.airports ~q:"San Francisco" ~limit:3 () in
+  print_endline req.url
 ```
 
-### Searching one-way flights & fetching booking links
-
-```ocaml
-let client = Client.create ~api_key:(Sys.getenv "IGNAV_API_KEY") ()
-
-let search_req =
-  Ignav.One_way.make
-    ~origin:"SFO"
-    ~destination:"JFK"
-    ~departure_date:"2027-02-18"
-    ~max_stops:0
-    ~carry_on_bags:1
-    ~market:"US"
-    ()
-
-(* Execute search, then pass itinerary.ignav_id to Client.booking_links *)
-```
-
-### Handling normalized errors
-
-```ocaml
-match result with
-| Ok response -> (* use response *)
-| Error err ->
-    if Ignav.Error.is_retryable err then
-      (* retry with exponential backoff *)
-      ()
-    else
-      Printf.eprintf "%s\n" (Ignav.Error.to_string err)
-```
+This prints `https://ignav.com/api/airports?q=San%20Francisco&limit=3`. To send a request, follow the [one-way search example with libcurl](https://docs.page/gusgordon/ignav-ocaml/quickstart). For points and miles, use the [award REST endpoints](https://ignav.com/docs/awards) directly.
 
 ## Development
 
